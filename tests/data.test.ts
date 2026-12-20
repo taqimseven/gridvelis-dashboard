@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {seedTransactions,seedUsers,getPeriod,series,summarize,filterTransactions,filterUsers} from "../lib/data";
+import {csvText,paginate} from "../lib/utils";
+test("seed data is complete and unique",()=>{assert.equal(new Set(seedTransactions.map(t=>t.id)).size,seedTransactions.length);assert.equal(new Set(seedUsers.map(t=>t.id)).size,seedUsers.length);assert.equal(seedTransactions[0].date,"2025-11-30")});
+test("period filtering has disjoint windows",()=>{let a=getPeriod(seedTransactions,30),b=getPeriod(seedTransactions,30,30);assert.ok(a.length>0&&b.length>0);assert.ok(a.every(t=>t.date>="2025-11-01"));assert.ok(!a.some(t=>b.some(x=>x.id===t.id)))});
+test("chart sums match revenue KPIs",()=>{for(const days of [7,30,90]){const s=series(seedTransactions,days);assert.equal(s.reduce((a,t)=>a+t.revenue,0),summarize(getPeriod(seedTransactions,days)).revenue);assert.equal(s.reduce((a,t)=>a+t.previous,0),summarize(getPeriod(seedTransactions,days,days)).revenue)}});
+test("only completed payments contribute to revenue",()=>{assert.equal(summarize(seedTransactions).revenue,seedTransactions.filter(t=>t.status==="Completed").reduce((a,t)=>a+t.amount,0));assert.equal(summarize([]).rate,0)});
+test("user filters combine query, role and status",()=>{assert.equal(filterUsers(seedUsers,"Olivia","Admin","Active").length,1);assert.equal(filterUsers(seedUsers,"Olivia","Viewer","Active").length,0)});
+test("transaction filters combine status & method",()=>{const result=filterTransactions(seedTransactions,"","Completed","Wallet");assert.ok(result.length);assert.ok(result.every(t=>t.status==="Completed"&&t.method==="Wallet"))});
+test("pagination clamps empty and out-of-range results",()=>{assert.deepEqual(paginate([1,2,3],9,2).items,[3]);assert.equal(paginate([],4,10).page,1)});
+test("CSV escapes quotes and neutralizes spreadsheet formulas",()=>{assert.equal(csvText([["a,b",'say "hi"',"=1+1",5]]),'"a,b","say ""hi""","\'=1+1","5"')});
