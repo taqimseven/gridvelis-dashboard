@@ -10,10 +10,6 @@ Gridvelis is an independently branded, reusable, responsive administration inter
 
 > This is a frontend demonstration. Transactions, names, emails, analytics, and user roles are fictional. There is no production backend, authentication, authorization, email delivery, or payment processing.
 
-## Screenshots
-
-The screenshots below are captured from the running application in a real headless Chromium browser using Playwright. No design mockups.
-
 ### Overview
 
 ![Enterprise dashboard overview](docs/screenshots/01-overview.png)
